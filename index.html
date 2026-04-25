@@ -1,0 +1,1334 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PromptMine — Biblioteca de Prompts para Mineração & Meio Ambiente</title>
+  <meta name="description"
+    content="Biblioteca especializada de prompts de IA para consultores de mineração, licenciamento ambiental, geology e gestão mineral." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;600;700;800&display=swap"
+    rel="stylesheet" />
+
+  <style>
+    /* ─── Reset & Base ─── */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0d1117;
+      --bg2: #131920;
+      --bg3: #1a2430;
+      --border: rgba(255, 255, 255, 0.07);
+      --gold: #c9a84c;
+      --gold-light: #e6c97a;
+      --green: #3da86a;
+      --green-dim: #2a7a4c;
+      --text: #e2e8f0;
+      --text-muted: #7b8fa3;
+      --accent: #4e8fa8;
+      --radius: 14px;
+      --radius-sm: 8px;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      min-height: 100vh;
+    }
+
+    /* ─── Scrollbar ─── */
+    ::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: var(--gold);
+      border-radius: 3px;
+    }
+
+    /* ─── Noise texture overlay ─── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ─── Header / Nav ─── */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(13, 17, 23, 0.85);
+      backdrop-filter: blur(18px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 5%;
+    }
+
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--gold);
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 32px;
+      height: 32px;
+      background: linear-gradient(135deg, var(--gold), var(--green));
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .nav-badge {
+      font-size: 0.65rem;
+      font-weight: 600;
+      background: linear-gradient(90deg, var(--green-dim), var(--green));
+      color: #fff;
+      padding: 2px 8px;
+      border-radius: 20px;
+      letter-spacing: 0.05em;
+    }
+
+    /* ─── Hero ─── */
+    .hero {
+      position: relative;
+      padding: 90px 5% 70px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .hero-glow {
+      position: absolute;
+      top: -120px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 700px;
+      height: 400px;
+      background: radial-gradient(ellipse at center, rgba(201, 168, 76, 0.14) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-glow-green {
+      position: absolute;
+      bottom: -60px;
+      left: 10%;
+      width: 400px;
+      height: 300px;
+      background: radial-gradient(ellipse at center, rgba(61, 168, 106, 0.10) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--gold);
+      border: 1px solid rgba(201, 168, 76, 0.3);
+      padding: 5px 14px;
+      border-radius: 20px;
+      margin-bottom: 24px;
+      background: rgba(201, 168, 76, 0.06);
+    }
+
+    .hero h1 {
+      font-family: 'Outfit', sans-serif;
+      font-size: clamp(2.2rem, 5vw, 3.6rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: 20px;
+      background: linear-gradient(135deg, #fff 40%, var(--gold-light));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .hero p {
+      font-size: 1.05rem;
+      color: var(--text-muted);
+      max-width: 580px;
+      margin: 0 auto 40px;
+    }
+
+    /* ─── Stats Row ─── */
+    .stats-row {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--gold);
+    }
+
+    .stat-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    /* ─── Search & Filters ─── */
+    .controls {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 5% 36px;
+    }
+
+    .search-wrap {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 1rem;
+    }
+
+    #search-input {
+      width: 100%;
+      padding: 14px 16px 14px 46px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text);
+      font-size: 0.95rem;
+      font-family: 'Inter', sans-serif;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    #search-input::placeholder {
+      color: var(--text-muted);
+    }
+
+    #search-input:focus {
+      border-color: rgba(201, 168, 76, 0.5);
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      padding: 7px 16px;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .filter-btn.active {
+      background: linear-gradient(135deg, rgba(201, 168, 76, 0.2), rgba(201, 168, 76, 0.08));
+      border-color: var(--gold);
+      color: var(--gold-light);
+    }
+
+    /* ─── Grid ─── */
+    .grid-section {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 5% 80px;
+    }
+
+    .results-count {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+
+    .prompts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 20px;
+    }
+
+    /* ─── Prompt Card ─── */
+    .prompt-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.25s, border-color 0.25s, box-shadow 0.25s;
+      position: relative;
+      overflow: hidden;
+      cursor: default;
+    }
+
+    .prompt-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--gold), var(--green));
+      opacity: 0;
+      transition: opacity 0.25s;
+    }
+
+    .prompt-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(201, 168, 76, 0.3);
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+    }
+
+    .prompt-card:hover::before {
+      opacity: 1;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-category {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      flex-shrink: 0;
+    }
+
+    .cat-licenciamento {
+      background: rgba(61, 168, 106, 0.15);
+      color: #3da86a;
+      border: 1px solid rgba(61, 168, 106, 0.25);
+    }
+
+    .cat-geologia {
+      background: rgba(78, 143, 168, 0.15);
+      color: #4e8fa8;
+      border: 1px solid rgba(78, 143, 168, 0.25);
+    }
+
+    .cat-relatorios {
+      background: rgba(201, 168, 76, 0.15);
+      color: #c9a84c;
+      border: 1px solid rgba(201, 168, 76, 0.25);
+    }
+
+    .cat-seguranca {
+      background: rgba(220, 100, 80, 0.15);
+      color: #dc6450;
+      border: 1px solid rgba(220, 100, 80, 0.25);
+    }
+
+    .cat-gestao {
+      background: rgba(150, 100, 200, 0.15);
+      color: #9a7ec8;
+      border: 1px solid rgba(150, 100, 200, 0.25);
+    }
+
+    .cat-monitoramento {
+      background: rgba(80, 160, 180, 0.15);
+      color: #50a0b4;
+      border: 1px solid rgba(80, 160, 180, 0.25);
+    }
+
+    .card-title {
+      font-weight: 600;
+      font-size: 0.97rem;
+      line-height: 1.35;
+      color: var(--text);
+    }
+
+    .card-desc {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .card-prompt-preview {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+      max-height: 80px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .card-prompt-preview::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 30px;
+      background: linear-gradient(transparent, var(--bg3));
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: auto;
+    }
+
+    .btn-copy {
+      flex: 1;
+      padding: 9px 14px;
+      background: linear-gradient(135deg, rgba(201, 168, 76, 0.15), rgba(201, 168, 76, 0.06));
+      border: 1px solid rgba(201, 168, 76, 0.3);
+      border-radius: var(--radius-sm);
+      color: var(--gold);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn-copy:hover {
+      background: linear-gradient(135deg, rgba(201, 168, 76, 0.28), rgba(201, 168, 76, 0.12));
+      border-color: var(--gold);
+    }
+
+    .btn-copy.copied {
+      background: linear-gradient(135deg, rgba(61, 168, 106, 0.2), rgba(61, 168, 106, 0.08));
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .btn-expand {
+      padding: 9px 12px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-expand:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    /* ─── Modal ─── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(6px);
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--bg2);
+      border: 1px solid rgba(201, 168, 76, 0.2);
+      border-radius: 18px;
+      padding: 32px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 85vh;
+      overflow-y: auto;
+      position: relative;
+      animation: slideUp 0.25s ease;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-muted);
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      font-size: 1rem;
+      transition: all 0.2s;
+    }
+
+    .modal-close:hover {
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+
+    .modal-category {
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-family: 'Outfit', sans-serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .modal-desc {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 22px;
+    }
+
+    .modal-prompt-box {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      font-size: 0.88rem;
+      color: var(--text);
+      line-height: 1.7;
+      white-space: pre-wrap;
+      margin-bottom: 20px;
+    }
+
+    .modal-btn-copy {
+      width: 100%;
+      padding: 12px;
+      background: linear-gradient(135deg, var(--gold), var(--gold-light));
+      border: none;
+      border-radius: var(--radius-sm);
+      color: var(--bg);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.2s;
+      font-family: 'Inter', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .modal-btn-copy:hover {
+      opacity: 0.88;
+    }
+
+    .modal-btn-copy.copied {
+      background: linear-gradient(135deg, var(--green), #5dcc8a);
+      color: #fff;
+    }
+
+    /* ─── No results ─── */
+    .no-results {
+      display: none;
+      text-align: center;
+      padding: 60px 20px;
+      color: var(--text-muted);
+    }
+
+    .no-results-icon {
+      font-size: 2.5rem;
+      margin-bottom: 12px;
+    }
+
+    /* ─── Footer ─── */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 5%;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      background: var(--bg2);
+    }
+
+    /* ─── Responsive ─── */
+    @media (max-width: 600px) {
+      .stats-row {
+        gap: 24px;
+      }
+
+      .prompts-grid {
+        grid-template-columns: 1fr;
+      }
+
+      nav {
+        gap: 10px;
+      }
+
+      .hero {
+        padding: 60px 5% 50px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══════════ HEADER ══════════ -->
+  <header>
+    <nav>
+      <a class="logo" href="#">
+        <div class="logo-icon">⛏</div>
+        PromptMine
+      </a>
+      <span class="nav-badge">Mineração & Meio Ambiente</span>
+    </nav>
+  </header>
+
+  <!-- ══════════ HERO ══════════ -->
+  <section class="hero">
+    <div class="hero-glow"></div>
+    <div class="hero-glow-green"></div>
+
+    <div class="hero-eyebrow">
+      ✦ Biblioteca Especializada
+    </div>
+
+    <h1>Prompts para Consultores<br />de Mineração & Ambiental</h1>
+    <p>Uma coleção curada de prompts prontos para uso com IAs — acelere relatórios, licenciamentos, estudos geológicos e
+      gestão ambiental.</p>
+
+    <div class="stats-row">
+      <div class="stat-item">
+        <div class="stat-number" id="total-count">0</div>
+        <div class="stat-label">Prompts</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">7</div>
+        <div class="stat-label">Categorias</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-number">100%</div>
+        <div class="stat-label">Gratuitos</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ CONTROLS ══════════ -->
+  <div class="controls">
+    <div class="search-wrap">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="search-input" placeholder="Buscar prompts (ex: EIA, RIMA, lavra, supressão vegetal...)" />
+    </div>
+    <div class="filter-row" id="filter-row">
+      <button class="filter-btn active" data-cat="todos">Todos</button>
+      <button class="filter-btn" data-cat="licenciamento">🌿 Licenciamento Ambiental</button>
+      <button class="filter-btn" data-cat="geologia">⛰ Geologia & Lavra</button>
+      <button class="filter-btn" data-cat="relatorios">📄 Relatórios Técnicos</button>
+      <button class="filter-btn" data-cat="seguranca">🦺 Saúde & Segurança</button>
+      <button class="filter-btn" data-cat="gestao">📊 Gestão de Projetos</button>
+      <button class="filter-btn" data-cat="monitoramento">📡 Monitoramento</button>
+      <button class="filter-btn" data-cat="Bonus"> 🎁 Bônus</button>
+    </div>
+  </div>
+
+  <!-- ══════════ GRID ══════════ -->
+  <section class="grid-section">
+    <p class="results-count" id="results-count"></p>
+    <div class="prompts-grid" id="prompts-grid"></div>
+    <div class="no-results" id="no-results">
+      <div class="no-results-icon">🔎</div>
+      <p>Nenhum prompt encontrado para "<span id="no-results-term"></span>".</p>
+    </div>
+  </section>
+
+  <!-- ══════════ MODAL ══════════ -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal" id="modal-box">
+      <button class="modal-close" id="modal-close">✕</button>
+      <div class="modal-category" id="modal-category"></div>
+      <h2 class="modal-title" id="modal-title"></h2>
+      <p class="modal-desc" id="modal-desc"></p>
+      <div class="modal-prompt-box" id="modal-prompt"></div>
+      <button class="modal-btn-copy" id="modal-copy-btn">📋 Copiar Prompt</button>
+    </div>
+  </div>
+
+  <!-- ══════════ FOOTER ══════════ -->
+  <footer>
+    <p>© 2025 PromptMine — Biblioteca de Prompts para Consultoria em Mineração & Meio Ambiente.</p>
+  </footer>
+
+  <script>
+    // ─── Dados dos prompts ────────────────────────────────────────────────────
+    const PROMPTS = [
+      // LICENCIAMENTO AMBIENTAL
+      {
+        id: 1, cat: "licenciamento",
+        title: "Estrutura de EIA — Empreendimento Minerário",
+        desc: "Gera um sumário executivo e estrutura completa de um Estudo de Impacto Ambiental para projetos de mineração.",
+        prompt: `Você é um consultor ambiental sênior especializado em mineração. Preciso que você estruture um Estudo de Impacto Ambiental (EIA) para um empreendimento de mineração de [MINERAL] localizado em [MUNICÍPIO/ESTADO].
+
+O EIA deve conter:
+1. Apresentação e identificação do empreendedor
+2. Caracterização do empreendimento (método de lavra, capacidade, vida útil, área total)
+3. Diagnóstico ambiental das áreas de influência (AID e AII) — meio físico, biótico e socioeconômico
+4. Identificação e avaliação dos impactos ambientais (positivos e negativos)
+5. Medidas mitigadoras, compensatórias e potencializadoras
+6. Programas ambientais propostos
+7. Prognóstico ambiental e análise de alternativas
+
+Formate com numeração clara, subtítulos e destaque para os itens críticos. Indique quais informações ainda precisam ser levantadas em campo.`
+      },
+      {
+        id: 2, cat: "licenciamento",
+        title: "RIMA — Resumo executivo em linguagem acessível",
+        desc: "Transforma textos técnicos do EIA em um RIMA compreensível para a população e audiências públicas.",
+        prompt: `Você é especialista em comunicação ambiental. Transforme o seguinte trecho técnico de um EIA em linguagem simples e acessível para o Relatório de Impacto Ambiental (RIMA), adequado para a população leiga e para audiências públicas.
+
+Texto técnico original:
+[COLE O TEXTO AQUI]
+
+Regras de transformação:
+- Use linguagem clara, sem jargões técnicos (ou explique-os quando necessários)
+- Substitua termos científicos por equivalentes do cotidiano
+- Mantenha precisão factual — não omita impactos importantes
+- Use analogias simples quando necessário
+- Organize em parágrafos curtos com subtítulos descritivos
+- Inclua perguntas e respostas no formato FAQ ao final da seção
+
+Tom: informativo, honesto e respeitoso com a comunidade afetada.`
+      },
+      {
+        id: 3, cat: "licenciamento",
+        title: "Checklist de Condicionantes de Licença",
+        desc: "Gera lista de verificação para controle de condicionantes de LP, LI e LO.",
+        prompt: `Atue como consultor ambiental responsável pelo acompanhamento de condicionantes de licenciamento. Com base nas informações abaixo, gere um checklist executivo em formato de tabela para controle das condicionantes da [LP / LI / LO — especifique] do empreendimento [NOME DO EMPREENDIMENTO].
+
+Informações disponíveis:
+- Órgão licenciador: [ÓRGÃO]
+- Número da licença: [NÚMERO]
+- Data de emissão: [DATA]
+- Validade: [DATA]
+- Condicionantes listadas: [COLE AS CONDICIONANTES AQUI ou descreva o empreendimento]
+
+Para cada condicionante, a tabela deve ter:
+| Nº | Condicionante | Prazo | Responsável | Status | Evidência/Documento | Observações |
+
+Ao final, indique as condicionantes com prazo próximo ao vencimento e aquelas que exigem ação imediata.`
+      },
+      {
+        id: 4, cat: "licenciamento",
+        title: "Plano de Supressão de Vegetação",
+        desc: "Auxilia na estruturação de um Plano de Supressão com inventário, compensação e cronograma.",
+        prompt: `Você é biólogo/engenheiro florestal com experiência em licenciamento de mineração. Estruture um Plano de Supressão de Vegetação (PSV) para uma área de [X] hectares de [TIPOLOGIA: ex. Cerrado, Mata Atlântica] destinada à implantação de [FINALIDADE: ex. cava de minério, pilha de estéril, acesso].
+
+O plano deve cobrir:
+1. Fundamentação legal (Código Florestal, resoluções CONAMA aplicáveis, legislação estadual)
+2. Localização e caracterização da área (coordenadas, bioma, unidades de conservação próximas)
+3. Metodologia do inventário florestal
+4. Classificação da vegetação e estágios de regeneração
+5. Volumes de madeira e biomassa estimados
+6. Espécies imunes ao corte ou ameaçadas identificadas
+7. Medidas de mitigação: resgate de fauna e flora e banco de sementes
+8. Compensação ambiental prevista (reposição florestal ou ARPA)
+9. Cronograma de execução
+10. Responsável técnico e ART/TRT
+
+Sinalize lacunas de informação que precisam de levantamento de campo.`
+      },
+
+      // GEOLOGIA & LAVRA
+      {
+        id: 5, cat: "geologia",
+        title: "Resumo de Relatório Geológico de Sondagem",
+        desc: "Interpreta laudos de sondagem e gera resumo técnico com estimativas de recursos.",
+        prompt: `Você é geólogo sênior de mineração. Analise as informações de sondagem abaixo e produza um resumo técnico com:
+
+1. Síntese litológica e estratigráfica dos furos
+2. Identificação das zonas mineralizadas (profundidade, espessura, teor médio)
+3. Continuidade lateral e em profundidade da mineralização
+4. Análise de controles estruturais ou litológicos
+5. Estimativa preliminar de recursos (Inferido / Indicado — conforme JORC ou NI 43-101 se aplicável)
+6. Recomendações para furos adicionais e próxima campanha
+
+Dados de sondagem:
+[COLE OS DADOS AQUI — furos, profundidades, teores, descrição litológica]
+
+Use linguagem técnica precisa. Indique incertezas e variáveis que impactam a confiabilidade da estimativa.`
+      },
+      {
+        id: 6, cat: "geologia",
+        title: "Plano de Lavra — Análise de Método",
+        desc: "Compara métodos de lavra adequados a um depósito e sugere o mais indicado com justificativa técnica.",
+        prompt: `Você é engenheiro de minas com experiência em planejamento de lavra. Com base nas características do depósito abaixo, analise e compare os métodos de lavra mais adequados e recomende o mais viável técnica e economicamente.
+
+Características do depósito:
+- Mineral: [MINERAL]
+- Forma do corpo: [tabular / lenticular / veio / disseminado]
+- Profundidade: [superficial / até X metros]
+- Relação estéril/minério (stripping ratio): [VALOR]
+- Teor médio: [VALOR]
+- Topografia: [plana / montanhosa / encosta]
+- Condições geotécnicas: [DESCREVA SE SOUBER]
+- Proximidade com habitações/recursos hídricos: [SIM/NÃO — descreva]
+
+Para cada método analisado (lavra a céu aberto, subterrânea, hidráulica etc.), apresente:
+- Vantagens e desvantagens técnicas
+- Viabilidade ambiental (impactos e restrições)
+- Custos relativos (CAPEX/OPEX comparativos)
+- Recomendação final com justificativa`
+      },
+      {
+        id: 7, cat: "geologia",
+        title: "Memorial de Cálculo de Reservas",
+        desc: "Gera estrutura de memorial descritivo para cálculo de reservas lavráveis.",
+        prompt: `Atue como geólogo responsável pela estimativa de reservas de um empreendimento de mineração. Elabore um memorial descritivo de cálculo de reservas lavráveis seguindo as diretrizes do DNPM/ANM (Portaria 144/2011 e atualizações).
+
+Parâmetros do projeto:
+- Substância mineral: [MINERAL]
+- Localização: [MUNICÍPIO/ESTADO]
+- Área do título minerário: [X] hectares
+- Bloco analisado: [X] hectares
+- Espessura média da camada: [X] metros
+- Teor de corte: [X%]
+- Teor médio: [X%]
+- Densidade do minério: [X t/m³]
+- Método de cálculo: [seções / blocos / krigagem / outros]
+
+O memorial deve conter:
+1. Introdução e base legal
+2. Metodologia de cálculo
+3. Parâmetros utilizados
+4. Cálculo de volumes (bruto e líquido)
+5. Cálculo de tonelagem e metal contido
+6. Classificação das reservas (Provada / Provável)
+7. Conclusão e responsável técnico`
+      },
+
+      // RELATÓRIOS TÉCNICOS
+      {
+        id: 8, cat: "relatorios",
+        title: "Relatório Semestral de Operação — RAO",
+        desc: "Estrutura um Relatório Anual de Operação para envio ao órgão ambiental.",
+        prompt: `Você é consultor ambiental responsável pela elaboração do RAO (Relatório Anual de Operação) de um empreendimento minerário. Estruture o relatório com base nas informações abaixo:
+
+Empreendimento: [NOME]
+Período: [MÊS/ANO a MÊS/ANO]
+Licença vigente: [TIPO E NÚMERO]
+
+O RAO deve contemplar:
+1. Apresentação do empreendimento e dados cadastrais
+2. Descrição das atividades realizadas no período
+3. Status de atendimento às condicionantes (tabela de controle)
+4. Programas ambientais em execução e seus indicadores:
+   - Monitoramento de qualidade da água
+   - Monitoramento de qualidade do ar (material particulado)
+   - Controle de erosão e recuperação de áreas degradadas
+   - Programa de saúde e segurança
+5. Ocorrências e não conformidades registradas
+6. Ações corretivas implementadas
+7. Metas para o próximo período
+8. Conclusão e assinatura do responsável técnico
+
+Formate com tabelas onde aplicável e destaque não conformidades em vermelho.`
+      },
+      {
+        id: 9, cat: "relatorios",
+        title: "Executive Summary — Laudo Técnico em Inglês",
+        desc: "Converte laudos técnicos em português para executive summaries em inglês padrão internacional.",
+        prompt: `You are a senior technical writer specializing in mining and environmental consulting. Translate and adapt the following Brazilian Portuguese technical report excerpt into a professional executive summary in English, suitable for international investors and regulatory bodies (e.g., SEC filings, NI 43-101, or JORC-aligned reports).
+
+Original text (PT-BR):
+[COLE O TEXTO AQUI]
+
+Requirements:
+- Use formal, precise technical English
+- Maintain all numerical data and units (convert to imperial if needed: metric tons → short tons, m → ft)
+- Adapt Brazilian regulatory references to internationally recognized equivalents when possible
+- Structure as: Overview → Key Findings → Risks & Mitigation → Recommendations
+- Maximum 500 words for the summary
+- Use active voice and avoid redundancy
+
+Output format: ready-to-paste executive summary with section headers.`
+      },
+      {
+        id: 10, cat: "relatorios",
+        title: "Parecer Técnico de Análise de Risco",
+        desc: "Gera estrutura de parecer técnico de análise de risco para áreas de mineração.",
+        prompt: `Você é engenheiro de segurança e consultor de risco industrial. Elabore um parecer técnico de análise de risco para [ATIVIDADE/INSTALAÇÃO: ex. pilha de rejeitos, barragem de contenção, pátio de estéril] do empreendimento [NOME], localizado em [LOCAL].
+
+O parecer deve incluir:
+1. Objeto e escopo da análise
+2. Metodologia aplicada (APR — Análise Preliminar de Riscos / HAZOP / FMEA — especifique)
+3. Descrição da instalação ou atividade analisada
+4. Identificação dos perigos (tabela: Perigo | Causa | Consequência | Probabilidade | Severidade | Risco)
+5. Categorização dos riscos (tolerável / aceitável com controles / intolerável)
+6. Medidas de controle e barreiras existentes
+7. Recomendações de melhorias e prazo de implementação
+8. Conclusão e nível de risco residual
+9. Assinatura do responsável técnico (espaço para dados)
+
+Classifique os riscos usando uma matriz 5×5 (probabilidade × severidade) e destaque os riscos inaceitáveis.`
+      },
+
+      // SAÚDE & SEGURANÇA
+      {
+        id: 11, cat: "seguranca",
+        title: "APR — Análise Preliminar de Risco para Atividade de Campo",
+        desc: "Gera uma APR completa para atividades de campo como sondagem, coleta de amostras e mapeamento.",
+        prompt: `Você é técnico de segurança do trabalho com experiência em mineração. Elabore uma Análise Preliminar de Risco (APR) para a seguinte atividade de campo:
+
+Atividade: [DESCREVA A ATIVIDADE: ex. sondagem rotativa a diamante, coleta de amostras de solo, mapeamento geológico em encosta]
+Local: [DESCRIÇÃO DO AMBIENTE]
+Equipe: [NÚMERO E FUNÇÃO DOS PROFISSIONAIS]
+Equipamentos utilizados: [DESCREVA]
+Condições do ambiente: [CLIMA, RELEVO, PROXIMIDADE COM ÁGUA etc.]
+
+A APR deve ter formato de tabela com as colunas:
+| Etapa da Atividade | Perigo | Risco | Probabilidade (1-5) | Severidade (1-5) | Nível de Risco | EPI/EPC Requerido | Medidas de Controle |
+
+Ao final, adicione:
+- Nível geral de risco da atividade
+- Responsável pela aprovação da APR
+- Espaço para assinaturas da equipe
+- Permissão de Trabalho necessária: [SIM/NÃO — justifique]`
+      },
+      {
+        id: 12, cat: "seguranca",
+        title: "Investigação de Incidente — Método dos 5 Porquês",
+        desc: "Conduz análise de causa raiz de incidentes usando 5 Porquês com ações corretivas.",
+        prompt: `Você é analista de segurança especializado em investigação de incidentes na indústria mineral. Conduza uma análise de causa raiz pelo método dos 5 Porquês para o incidente descrito abaixo.
+
+Descrição do incidente:
+[DESCREVA O INCIDENTE: O QUE ACONTECEU, QUANDO, ONDE, QUEM ESTAVA ENVOLVIDO, CONSEQUÊNCIAS IMEDIATAS]
+
+Estruture a análise assim:
+1. Descrição objetiva do evento (sem julgamentos — apenas fatos)
+2. Sequência de eventos (linha do tempo)
+3. Aplicação dos 5 Porquês:
+   - Por que 1: [problema imediato]
+   - Por que 2: [causa do por que 1]
+   - Por que 3: ...
+   - Por que 4: ...
+   - Por que 5: [causa raiz]
+4. Barreiras que falharam e barreiras que funcionaram
+5. Causas raízes identificadas (sistêmica, humana, técnica)
+6. Plano de ação corretiva — tabela: Ação | Responsável | Prazo | Status
+7. Lições aprendidas para compartilhamento com a equipe`
+      },
+
+      // GESTÃO DE PROJETOS
+      {
+        id: 13, cat: "gestao",
+        title: "Cronograma de Licenciamento — Visão Executiva",
+        desc: "Gera cronograma macro de fases de licenciamento para apresentação a executivos e investidores.",
+        prompt: `Você é gerente de projetos de mineração com experiência em licenciamento ambiental no Brasil. Elabore um cronograma executivo de licenciamento ambiental para um empreendimento de mineração de [MINERAL] em [ESTADO], considerando a legislação estadual e federal vigente.
+
+Parâmetros do projeto:
+- Porte do empreendimento: [pequeno / médio / grande porte]
+- Órgão licenciador estadual: [NOME — ex. SEMAD, FEPAM, INEA]
+- Estágio atual: [concepção / estudos preliminares / LP obtida / LI em andamento]
+- Complexidade ambiental: [baixa / média / alta — ex. presença de APP, UC, comunidades]
+
+O cronograma deve:
+1. Listar todas as fases: Estudos → LP → LI → LO
+2. Indicar prazos realistas (meses) para cada fase no contexto do estado informado
+3. Destacar atividades críticas (caminho crítico)
+4. Incluir marcos principais (milestones): entrega de estudos, protocolo, audiência pública, emissão de licença
+5. Alertar riscos de prazo mais comuns nesse tipo de processo
+
+Formato: tabela de Gantt simplificada + lista de riscos com probabilidade e impacto no prazo.`
+      },
+      {
+        id: 14, cat: "gestao",
+        title: "Proposta Comercial de Consultoria Ambiental",
+        desc: "Gera estrutura de proposta comercial para serviços de consultoria ambiental e minerária.",
+        prompt: `Você é diretor comercial de uma empresa de consultoria em mineração e meio ambiente. Redija uma proposta comercial profissional para o seguinte escopo de serviço:
+
+Cliente: [NOME DA EMPRESA]
+Serviço solicitado: [DESCREVA: ex. elaboração de EIA/RIMA, monitoramento ambiental, plano de fechamento de mina]
+Área/Empreendimento: [LOCALIZAÇÃO E TIPO]
+Prazo estimado pelo cliente: [X MESES]
+Contato: [NOME DO RESPONSÁVEL]
+
+A proposta deve conter:
+1. Apresentação da empresa consultora (perfil, experiência no setor mineral)
+2. Entendimento do escopo e objetivos
+3. Metodologia e abordagem técnica
+4. Entregáveis e cronograma de execução
+5. Equipe técnica proposta (perfis e qualificações)
+6. Investimento (estrutura de precificação: por fase / por hora / valor global)
+7. Condições comerciais (pagamento, reajuste, confidencialidade)
+8. Validade da proposta
+9. Próximos passos
+
+Tom: profissional, confiante e técnico. Evite linguagem genérica.`
+      },
+      {
+        id: 15, cat: "gestao",
+        title: "Ata de Reunião Técnica — Formatação Profissional",
+        desc: "Transforma anotações brutas de reunião em ata técnica formal com encaminhamentos.",
+        prompt: `Você é assistente de gestão de projetos. Transforme as anotações abaixo de uma reunião técnica em uma ata profissional e formal.
+
+Anotações brutas:
+[COLE AS ANOTAÇÕES AQUI]
+
+Informações complementares:
+- Data e hora: [DATA / HORA]
+- Local/Plataforma: [ESCRITÓRIO / TEAMS / ZOOM]
+- Participantes: [NOMES E FUNÇÕES]
+- Assunto principal: [TEMA]
+
+A ata deve conter:
+1. Cabeçalho (empresa, projeto, número da ata, data, local)
+2. Lista de participantes com função e empresa
+3. Pauta discutida
+4. Registro das discussões por item de pauta (resumido e objetivo)
+5. Decisões tomadas (destacadas)
+6. Encaminhamentos — tabela: Ação | Responsável | Prazo
+7. Data e local da próxima reunião (se definidos)
+8. Espaço para assinaturas dos presentes
+
+Mantenha linguagem formal, impessoal e precise.`
+      },
+
+      // MONITORAMENTO
+      {
+        id: 16, cat: "monitoramento",
+        title: "Interpretação de Laudos de Qualidade da Água",
+        desc: "Interpreta laudos de monitoramento de efluentes e corpos d'água frente à legislação vigente.",
+        prompt: `Você é hidrogeólogo e especialista em qualidade da água com experiência em projetos minerários. Interprete os resultados de monitoramento de qualidade da água abaixo, comparando com os padrões da Resolução CONAMA 357/2005 (e eventuais atualizações) e da legislação estadual aplicável.
+
+Resultados do monitoramento:
+Ponto de coleta: [IDENTIFICAÇÃO]
+Data: [DATA]
+Classe do corpo receptor: [CLASSE]
+
+Parâmetros analisados:
+[COLE A TABELA DE RESULTADOS: parâmetro, unidade, resultado, VMP CONAMA]
+
+A interpretação deve:
+1. Identificar parâmetros em conformidade e não conformidade (destacar)
+2. Avaliar tendência temporal se houver dados históricos (informe se disponíveis)
+3. Correlacionar possíveis causas dos parâmetros fora dos limites com as atividades do empreendimento
+4. Classificar a severidade da não conformidade (baixa / média / alta)
+5. Propor ações corretivas e prazo de implementação
+6. Indicar se é necessária comunicação ao órgão ambiental
+
+Formato: parecer técnico com tabela de conformidade + texto interpretativo.`
+      },
+      {
+        id: 17, cat: "monitoramento",
+        title: "Plano de Monitoramento de Barragens (PAEBM)",
+        desc: "Estrutura plano de ação emergencial para barragens de rejeito conforme lei 12.334/2010.",
+        prompt: `Você é engenheiro geotécnico especializado em barragens de mineração. Estruture um Plano de Ação de Emergência de Barragem (PAEBM) conforme a Lei 12.334/2010, Resolução ANA 236/2017 e atualizações relacionadas à Lei 14.066/2020 (Lei da Segurança de Barragens).
+
+Dados da barragem:
+- Nome: [NOME]
+- Empreendimento: [NOME]
+- Categoria de risco: [ALTO / MÉDIO / BAIXO]
+- Dano potencial associado: [ALTO / MÉDIO / BAIXO]
+- Tipo de barragem: [rejeito / estéril / água]
+- Volume armazenado: [m³]
+- Comunidades a jusante: [DESCREVA]
+
+O PAEBM deve incluir:
+1. Identificação da barragem e responsáveis
+2. Estrutura de comunicação de emergência (organograma e fluxo)
+3. Classificação dos níveis de emergência (N1, N2, N3)
+4. Mapa de inundação e ZAS (Zona de Autossalvamento)
+5. Rotas de fuga e pontos de encontro
+6. Procedimentos de notificação: DNPM/ANM, Defesa Civil, órgão ambiental
+7. Recursos disponíveis para resposta a emergência
+8. Programa de treinamentos e simulados
+9. Revisão e atualização do plano
+
+Indique lacunas que precisam de dados de campo ou estudos específicos.`
+      },
+      {
+        id: 18, cat: "monitoramento",
+        title: "Dashboard de KPIs Ambientais — Indicadores e Metas",
+        desc: "Define indicadores de desempenho ambiental e estrutura painel de monitoramento para operações minerárias.",
+        prompt: `Você é especialista em gestão ambiental corporativa na indústria mineral. Defina um conjunto de KPIs (Indicadores Chave de Desempenho) ambientais para um empreendimento de mineração de [MINERAL] com [X] funcionários, operando [tipo de lavra] em [ESTADO].
+
+Para cada categoria abaixo, proponha pelo menos 3 KPIs com:
+| KPI | Descrição | Fórmula de Cálculo | Unidade | Meta Proposta | Frequência de Medição | Fonte de Dados |
+
+Categorias:
+1. 🌊 Recursos Hídricos (consumo, reúso, qualidade de efluentes)
+2. 🌫 Qualidade do Ar (material particulado, emissões veiculares)
+3. 🌱 Recuperação de Áreas Degradadas (PRAD)
+4. 🗑 Resíduos Sólidos (geração, destinação, reciclagem)
+5. ⚡ Energia e GEE (consumo energético, emissões de carbono)
+6. 📢 Relacionamento Comunitário (reclamações, engajamento)
+
+Ao final: sugira um sistema de semáforo (verde/amarelo/vermelho) para cada KPI e recomende ferramentas de gestão (planilha, Power BI, software SGA).`
+      },
+      {
+        id: 19, cat: "Bonus",
+        title: "Chef de Sobrevivência",
+        desc: "Transforma ingredientes aleatórios que você já tem em uma refeição digna.",
+        prompt: "Tenho os seguintes ingredientes na geladeira e no armário: [listar ingredientes]. Sugira 3 opções de receitas (uma rápida, uma saudável e uma 'confort food') que eu possa fazer usando apenas isso, evitando idas ao mercado."
+      },
+
+      {
+        id: 20, cat: "Bonus",
+        title: "Consultor Financeiro Socrático",
+        desc: "Ajuda a avaliar compras por impulso através de perguntas críticas.",
+        prompt: "Estou pensando em comprar [item] que custa [valor]. Atue como um consultor financeiro focado em minimalismo e me faça 5 perguntas que me ajudem a decidir se essa compra é uma necessidade real ou apenas um desejo passageiro."
+      },
+
+      {
+        id: 21, cat: "Bonus",
+        title: "Designer de 'Me-Time'",
+        desc: "Cria um roteiro de relaxamento personalizado para desconectar do estresse.",
+        prompt: "Meu dia foi [muito estressante/cansativo/longo]. Tenho [tempo disponível, ex: 1 hora] antes de dormir. Planeje um roteiro de relaxamento que não envolva telas, focado em reduzir a ansiedade e melhorar a qualidade do meu sono."
+      },
+
+    ];
+
+    // ─── State ────────────────────────────────────────────────────────────────
+    let activecat = 'todos';
+    let searchTerm = '';
+    let currentPrompt = null;
+
+    // ─── DOM refs ─────────────────────────────────────────────────────────────
+    const grid = document.getElementById('prompts-grid');
+    const searchInput = document.getElementById('search-input');
+    const filterRow = document.getElementById('filter-row');
+    const resultsCount = document.getElementById('results-count');
+    const noResults = document.getElementById('no-results');
+    const noResultsTerm = document.getElementById('no-results-term');
+    const totalCount = document.getElementById('total-count');
+    const overlay = document.getElementById('modal-overlay');
+    const modalClose = document.getElementById('modal-close');
+    const modalTitle = document.getElementById('modal-title');
+    const modalDesc = document.getElementById('modal-desc');
+    const modalPrompt = document.getElementById('modal-prompt');
+    const modalCopyBtn = document.getElementById('modal-copy-btn');
+    const modalCat = document.getElementById('modal-category');
+
+    // ─── Total count ─────────────────────────────────────────────────────────
+    totalCount.textContent = PROMPTS.length;
+
+    // ─── Category labels ─────────────────────────────────────────────────────
+    const CAT_LABELS = {
+      licenciamento: 'Licenciamento Ambiental',
+      geologia: 'Geologia & Lavra',
+      relatorios: 'Relatórios Técnicos',
+      seguranca: 'Saúde & Segurança',
+      gestao: 'Gestão de Projetos',
+      monitoramento: 'Monitoramento',
+      Bonus: 'Bônus'
+    };
+
+    // ─── Render ───────────────────────────────────────────────────────────────
+    function render() {
+      const filtered = PROMPTS.filter(p => {
+        const matchCat = activecat === 'todos' || p.cat === activecat;
+        const q = searchTerm.toLowerCase();
+        const matchText = !q ||
+          p.title.toLowerCase().includes(q) ||
+          p.desc.toLowerCase().includes(q) ||
+          p.prompt.toLowerCase().includes(q);
+        return matchCat && matchText;
+      });
+
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        noResults.style.display = 'block';
+        noResultsTerm.textContent = searchTerm;
+        resultsCount.textContent = '';
+      } else {
+        noResults.style.display = 'none';
+        resultsCount.textContent = `${filtered.length} prompt${filtered.length !== 1 ? 's' : ''} encontrado${filtered.length !== 1 ? 's' : ''}`;
+        filtered.forEach(p => grid.appendChild(createCard(p)));
+      }
+    }
+
+    function createCard(p) {
+      const card = document.createElement('div');
+      card.className = 'prompt-card';
+
+      card.innerHTML = `
+        <div class="card-header">
+          <div>
+            <span class="card-category cat-${p.cat}">${CAT_LABELS[p.cat]}</span>
+          </div>
+        </div>
+        <div class="card-title">${p.title}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-prompt-preview">${p.prompt.substring(0, 160)}…</div>
+        <div class="card-footer">
+          <button class="btn-copy" id="copy-card-${p.id}" data-id="${p.id}">📋 Copiar</button>
+          <button class="btn-expand" data-id="${p.id}">Ver completo</button>
+        </div>
+      `;
+
+      card.querySelector('.btn-copy').addEventListener('click', e => {
+        e.stopPropagation();
+        copyPrompt(p, e.currentTarget);
+      });
+
+      card.querySelector('.btn-expand').addEventListener('click', () => openModal(p));
+
+      return card;
+    }
+
+    // ─── Copy ─────────────────────────────────────────────────────────────────
+    function copyPrompt(p, btn) {
+      navigator.clipboard.writeText(p.prompt).then(() => {
+        const orig = btn.innerHTML;
+        btn.innerHTML = '✅ Copiado!';
+        btn.classList.add('copied');
+        setTimeout(() => {
+          btn.innerHTML = orig;
+          btn.classList.remove('copied');
+        }, 2000);
+      });
+    }
+
+    // ─── Modal ───────────────────────────────────────────────────────────────
+    function openModal(p) {
+      currentPrompt = p;
+      modalCat.innerHTML = `<span class="card-category cat-${p.cat}">${CAT_LABELS[p.cat]}</span>`;
+      modalTitle.textContent = p.title;
+      modalDesc.textContent = p.desc;
+      modalPrompt.textContent = p.prompt;
+      modalCopyBtn.innerHTML = '📋 Copiar Prompt Completo';
+      modalCopyBtn.classList.remove('copied');
+      overlay.classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal() {
+      overlay.classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    modalClose.addEventListener('click', closeModal);
+    overlay.addEventListener('click', e => { if (e.target === overlay) closeModal(); });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+    modalCopyBtn.addEventListener('click', () => {
+      if (!currentPrompt) return;
+      navigator.clipboard.writeText(currentPrompt.prompt).then(() => {
+        modalCopyBtn.innerHTML = '✅ Prompt Copiado!';
+        modalCopyBtn.classList.add('copied');
+        setTimeout(() => {
+          modalCopyBtn.innerHTML = '📋 Copiar Prompt Completo';
+          modalCopyBtn.classList.remove('copied');
+        }, 2000);
+      });
+    });
+
+    // ─── Filters ─────────────────────────────────────────────────────────────
+    filterRow.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        filterRow.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        activecat = btn.dataset.cat;
+        render();
+      });
+    });
+
+    // ─── Search ───────────────────────────────────────────────────────────────
+    searchInput.addEventListener('input', () => {
+      searchTerm = searchInput.value;
+      render();
+    });
+
+    // ─── Init ─────────────────────────────────────────────────────────────────
+    render();
+  </script>
+</body>
+
+</html>
